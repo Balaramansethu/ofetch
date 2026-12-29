@@ -128,10 +128,16 @@ function mergeHeaders(
   }
   const headers = new Headers(defaults);
   if (input) {
+    const overriddenKeys = new Set<string>();
     for (const [key, value] of Symbol.iterator in input || Array.isArray(input)
       ? input
       : new Headers(input)) {
-      headers.set(key, value);
+      const normalizedKey = key.toLowerCase();
+      if (!overriddenKeys.has(normalizedKey)) {
+        headers.delete(key);
+        overriddenKeys.add(normalizedKey);
+      }
+      headers.append(key, value);
     }
   }
   return headers;
